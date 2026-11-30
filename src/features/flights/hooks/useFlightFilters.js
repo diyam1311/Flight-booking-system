@@ -14,9 +14,9 @@ export default function useFlightFilters(flights) {
 
   // tick / untick one box:  toggle('airlines', 'IndiGo')
   const toggle = (group, id) =>
-    setTicked({
-      ...ticked,
-      [group]: ticked[group].includes(id) ? ticked[group].filter((x) => x !== id) : [...ticked[group], id],
+    setTicked((current) => {
+      const selected = current[group]
+      return { ...current, [group]: selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id] }
     })
 
   const clearAll = () => {

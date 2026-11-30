@@ -1,17 +1,16 @@
 // The filter choices of the sidebar (from Figma) and the rules that apply them.
 // Every choice has  matches(flight)  ->  true / false.  "hours" is only the grey text shown next to the name.
 
-// "09:20" -> 9
-const hourOf = (time) => Number(time.split(':')[0])
-
-// "2h 15m" -> 135     "3h" -> 180
-function minutesOf(duration) {
-  const [hours, minutes] = duration.match(/\d+/g).map(Number)
-  return hours * 60 + (minutes ?? 0)
+function hourBetween(time, from, to) {
+  const hour = Number(time?.split(':')[0])
+  return hour >= from && hour < to
 }
 
-const hourBetween = (time, from, to) => hourOf(time) >= from && hourOf(time) < to          // from <= hour < to
-const minutesBetween = (duration, from, to) => minutesOf(duration) > from && minutesOf(duration) <= to // from < minutes <= to
+function minutesBetween(duration, from, to) {
+  const [hours, minutes = 0] = String(duration).match(/\d+/g) ?? []
+  const total = Number(hours) * 60 + Number(minutes)
+  return total > from && total <= to
+}
 
 export const DEPARTURE_SLOTS = [
   { id: 'early-morning', label: 'Early Morning', hours: '5am - 9am', matches: (f) => hourBetween(f.depTime, 5, 9) },

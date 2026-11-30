@@ -25,6 +25,18 @@ function decodeGoogleCredential(idToken) {
   }
 }
 
+function extractAccessToken(payload, user = {}) {
+  const data = payload?.data ?? payload ?? {}
+  for (const source of [data, data.tokens, payload, payload?.tokens, user]) {
+    for (const value of [source?.accessToken, source?.access_token, source?.token]) {
+      if (typeof value !== 'string') continue
+      const token = value.trim().replace(/^Bearer\s+/i, '')
+      if (token && !/\s/.test(token)) return token
+    }
+  }
+  return ''
+}
+
 export async function startGoogleChallenge() {
   let response
   try {
@@ -68,6 +80,7 @@ export async function loginWithGoogle(idToken, rememberMe = false) {
     name,
     email,
     mobile: userPayload.mobileNumber || userPayload.mobile || '',
+    accessToken: extractAccessToken(payload, userPayload),
   }
 }
 
@@ -114,6 +127,7 @@ export async function loginUser({ identifier, password, remember }, rememberMe =
       userPayload.first_name || userPayload.full_name || '',
     email: userPayload.email || (isEmail(cleanIdentifier) ? cleanIdentifier : ''),
     mobile: userPayload.mobileNumber || userPayload.mobile || (!isEmail(cleanIdentifier) ? cleanIdentifier : ''),
+    accessToken: extractAccessToken(payload, userPayload),
   }
 }
 
@@ -160,5 +174,6 @@ export async function registerUser({ name, email, mobile, password, agreed }) {
     name: profileName,
     email: registered.email || cleanEmail,
     mobile: registered.mobileNumber || registered.mobile || mobileNumber,
+    accessToken: extractAccessToken(payload, registered),
   }
 }

@@ -7,14 +7,11 @@ import FilterSidebar from '../components/FilterSidebar'
 import FlightCard from '../components/FlightCard'
 import useFlightFilters from '../hooks/useFlightFilters'
 
-const SORT_OPTIONS = ['Recommended', 'Price: Low to High', 'Price: High to Low', 'Earliest Departure']
-
-function sortFlights(flights, sortBy) {
-  const list = [...flights]
-  if (sortBy === 'Price: Low to High') list.sort((a, b) => a.price - b.price)
-  if (sortBy === 'Price: High to Low') list.sort((a, b) => b.price - a.price)
-  if (sortBy === 'Earliest Departure') list.sort((a, b) => a.depTime.localeCompare(b.depTime))
-  return list
+const SORT_OPTIONS = {
+  Recommended: null,
+  'Price: Low to High': (a, b) => a.price - b.price,
+  'Price: High to Low': (a, b) => b.price - a.price,
+  'Earliest Departure': (a, b) => a.depTime.localeCompare(b.depTime),
 }
 
 // "Your Search Results" page (Figma frame 1440 wide). Navbar + Footer come from MainLayout.
@@ -35,7 +32,8 @@ export default function SearchResultsPage() {
   // Open the Traveller Details page for the chosen flight (it needs the search too, for the passenger count and travel date)
   const selectFlight = (flight) => navigate(PATHS.travellerDetails, { state: { search, flight, results: state } })
 
-  const visibleFlights = sortFlights(filteredFlights, sortBy)
+  const compare = SORT_OPTIONS[sortBy]
+  const visibleFlights = compare ? [...filteredFlights].sort(compare) : filteredFlights
 
   return (
     <main className="pb-2">
@@ -66,7 +64,7 @@ export default function SearchResultsPage() {
               onChange={(e) => setSortBy(e.target.value)}
               className="h-10 w-[175px] rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 outline-none"
             >
-              {SORT_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+              {Object.keys(SORT_OPTIONS).map((option) => <option key={option}>{option}</option>)}
             </select>
           </label>
         </div>

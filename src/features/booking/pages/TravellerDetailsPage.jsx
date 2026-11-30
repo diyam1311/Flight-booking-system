@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -10,28 +10,58 @@ import TextField from '../components/TextField'
 import BookingSummaryModal from '../components/summary/BookingSummaryModal'
 import useTravellerForm from '../hooks/useTravellerForm'
 import { getSavedTravellers, saveTravellers } from '../services/bookingService'
+import { CheckoutSignInRequired, getCheckoutPassengerDetails, reviewCheckout, saveCheckoutPassengerDetails } from '../services/checkoutService'
+import { getPriceBreakdown } from '@/features/payment/utils/pricing'
 
 // It opens when "Select Flight" is clicked on the results page, which sends { search, flight } in the router state.
 export default function TravellerDetailsPage() {
   const { state } = useLocation()
+  const { user } = useAuth()
 
   // Opened /traveller-details directly (no flight chosen) -> back to the homepage
   if (!state?.search || !state?.flight) return <Navigate to={PATHS.home} replace />
+  if (state.resumeFor && state.resumeFor !== (user?.id ?? user?.email)) return <Navigate to={PATHS.home} replace />
 
-  return <TravellerDetailsForm booking={state} />
+  return <TravellerDetailsForm key={state.flight.offerId ?? state.flight.id} booking={state} />
 }
 
 // Split in two so the form's hooks only run when there really is a flight to book.
 function TravellerDetailsForm({ booking }) {
   const { search, flight } = booking
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const form = useTravellerForm(booking)
-  const { passengers, contact, errors } = form
+  const { passengers, contact, errors, restoreDetails } = form
 
   const [saved, setSaved] = useState([]) // saved travellers of this user
   const [submitting, setSubmitting] = useState(false)
-  const [showSummary, setShowSummary] = useState(false) // the "Booking Details Confirmed" popup
+  const [submissionError, setSubmissionError] = useState('')
+  const [requiresLogin, setRequiresLogin] = useState(false)
+  useEffect(() => {
+    if (!requiresLogin && user.accessToken) return
+    const state = { ...booking, passengers, contact, summaryOpen: false, resumeFor: user.id ?? user.email }
+    startTransition(() => {
+      logout()
+      navigate(PATHS.login, { replace: true, state: { from: { pathname: PATHS.travellerDetails, state } } })
+    })
+  }, [requiresLogin, user, booking, passengers, contact, navigate, logout])
+  const setSummaryOpen = (summaryOpen) => navigate(PATHS.travellerDetails, {
+    replace: true,
+    state: { ...booking, passengers, contact, summaryOpen },
+  })
+
+  useEffect(() => {
+    if (booking.passengers || !flight.offerId || !user?.accessToken) return
+    const controller = new AbortController()
+    getCheckoutPassengerDetails({ offerId: flight.offerId, accessToken: user.accessToken, signal: controller.signal })
+      .then((details) => { if (!controller.signal.aborted) restoreDetails(details) })
+      .catch((error) => {
+        if (controller.signal.aborted) return
+        if (error instanceof CheckoutSignInRequired) setRequiresLogin(true)
+        else setSubmissionError(error.message)
+      })
+    return () => controller.abort()
+  }, [booking.passengers, flight.offerId, user?.accessToken, restoreDetails])
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -51,17 +81,32 @@ function TravellerDetailsForm({ booking }) {
     }
 
     setSubmitting(true)
+    setSubmissionError('')
     try {
+      await saveCheckoutPassengerDetails({
+        offerId: flight.offerId,
+        passengers,
+        contact,
+        accessToken: user.accessToken,
+      })
+      await reviewCheckout({
+        offerId: flight.offerId,
+        amount: getPriceBreakdown(flight, passengers.length).fare,
+        accessToken: user.accessToken,
+      })
       // remember the passengers whose "Save this traveller" box is ticked (with the email + mobile of this booking)
       setSaved(await saveTravellers(user, passengers.filter((p) => p.save), contact))
-      setShowSummary(true) // let the user check everything once more
+      setSummaryOpen(true)
+    } catch (error) {
+      if (error instanceof CheckoutSignInRequired) setRequiresLogin(true)
+      else setSubmissionError(error.message || 'Could not save passenger details. Please try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
   // "Proceed to Payment": open the payment page (step 3) and send it this booking
-  const proceedToPayment = () => navigate(PATHS.payment, { state: { ...booking, passengers, contact } })
+  const proceedToPayment = () => navigate(PATHS.payment, { state: { ...booking, passengers, contact, summaryOpen: false } })
 
   return (
     <main className="relative">
@@ -115,6 +160,7 @@ function TravellerDetailsForm({ booking }) {
             <Plus size={14} /> Add Another Passenger
           </button>
           {!form.canAddPassenger && <p className="mt-2 text-xs text-slate-400">You can book up to {MAX_PASSENGERS} passengers at a time.</p>}
+          {submissionError && <p role="alert" className="mt-4 text-sm text-red-600">{submissionError}</p>}
 
           {/* Contact (Email + Mobile 288 wide, gap 14) and the Continue button (324 x 38) */}
           <div className="mt-7 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -140,12 +186,12 @@ function TravellerDetailsForm({ booking }) {
         </form>
       </div>
 
-      {showSummary && (
+      {booking.summaryOpen && (
         <BookingSummaryModal
           flight={flight}
           search={search}
           passengers={passengers}
-          onClose={() => setShowSummary(false)}
+          onClose={() => setSummaryOpen(false)}
           onProceed={proceedToPayment}
         />
       )}

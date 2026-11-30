@@ -2,8 +2,7 @@ import { useRef, useState } from 'react'
 import { ArrowLeftRight } from 'lucide-react'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { todayISO } from '@/utils/dates'
-import CityField from './CityField'
-import DateField from './DateField'
+import { CityField, DateField } from './SearchFields'
 import CalendarPopup from './CalendarPopup'
 
 // The row  FROM | TO | DEPARTURE | RETURN  + the calendar that opens under it.
@@ -25,12 +24,6 @@ export default function SearchFieldsRow({ variant, searchForm, className = '' })
   const [openField, setOpenField] = useState(null) // null (closed) | 'depart' | 'return'
   const ref = useRef(null)
   useClickOutside(ref, () => setOpenField(null), openField !== null)
-
-  // Clicking Return on a one way trip switches to Round Trip ("Book round trip for great savings")
-  const openReturn = () => {
-    if (oneWay) return
-    setOpenField('return')
-  }
 
   const pickDate = (date) => {
     if (openField === 'depart') {
@@ -65,7 +58,7 @@ export default function SearchFieldsRow({ variant, searchForm, className = '' })
           <DateField label="DEPARTURE" value={form.depart} dayClass={style.dayClass} onClick={() => setOpenField('depart')} />
         </div>
         <div className={`${cell} lg:border-l lg:border-slate-200 lg:pl-[27px] lg:pr-6`}>
-          <DateField label="RETURN" value={form.ret}  faded={oneWay} dayClass={style.dayClass} onClick={openReturn} />
+          <DateField label="RETURN" value={form.ret} faded={oneWay} dayClass={style.dayClass} onClick={oneWay ? undefined : () => setOpenField('return')} />
         </div>
       </div>
 

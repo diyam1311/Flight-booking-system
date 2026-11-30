@@ -15,6 +15,12 @@ export const PATHS = {
   eTicket: '/e-ticket/:bookingId', // the e-ticket after payment; use eTicketPath(id) to open it
   cancelBooking: '/cancel/:bookingId', // "Cancel Booking" of one booking; use cancelPath(id)
   reschedule: '/reschedule/:bookingId', // "Reschedule / Change Flight" of one booking; use reschedulePath(id)
+  flightStatus: '/flight-status',    // "View Flight Status": ?flight=6E572&date=2026-12-12 (opened from the homepage tab and the navbar "Flights" link)
+  profile: '/profile',            // "My Account" of the profile menu: Settings sidebar + Profile page
+  // Pages of the Settings sidebar (they share SettingsLayout). A new one: add its path here, then one <Route> in AppRoutes.jsx:
+  profileTravellers: '/profile/travellers',       // "Add Travellers": saved passengers list + "Add Passenger" popup
+  profileBookings: '/profile/bookings',           // "My Bookings": active bookings, upcoming trips and trip history
+  profilePreferences: '/profile/preferences',     // "Preferences": cabin, seat, airline, meal and alert settings
 }
 
 // eTicketPath('ID-3486') -> "/e-ticket/ID-3486"

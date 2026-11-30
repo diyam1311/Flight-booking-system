@@ -2,7 +2,7 @@ import { newBookingId, newGate, newTicketNumber, pickSeats } from '../utils/ids'
 
 /**
  * MOCK BACKEND – DEMO ONLY.
- * Bookings are kept in the browser (localStorage), one list per logged-in user.
+ * Demo bookings live in memory for the current app session until booking APIs are available.
  * When your real API is ready, replace the bodies of createBooking() and getBooking() with fetch()/axios calls.
  * Keep the same return shape (a booking, see below) and nothing else needs to change.
  *
@@ -12,17 +12,11 @@ import { newBookingId, newGate, newTicketNumber, pickSeats } from '../utils/ids'
  *     passengers: [{ ...what the user typed, ticketNumber: '647IND89', seat: '14C' }] }
  * Every passenger has own ticket number + seat, so each ticket belongs to exactly one passenger.
  */
-const KEY_PREFIX = 'mobiyantra_bookings_v1_'
-
-const storageKey = (user) => KEY_PREFIX + (user.id ?? user.email)
+const bookingsByUser = new Map()
+const userKey = (user) => user?.id ?? user?.email ?? 'guest'
 
 function readBookings(user) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(user)))
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
+  return [...(bookingsByUser.get(userKey(user)) ?? [])]
 }
 
 // Called when the payment is done. Makes a NEW random booking ID every time and saves the booking.
@@ -46,7 +40,7 @@ export async function createBooking(user, details) {
     passengers: details.passengers.map((p, i) => ({ ...p, ticketNumber: newTicketNumber(), seat: seats[i] })),
   }
 
-  localStorage.setItem(storageKey(user), JSON.stringify([...bookings, booking]))
+  bookingsByUser.set(userKey(user), [...bookings, booking])
   return booking
 }
 
@@ -77,5 +71,5 @@ export async function getBooking(user, bookingId) {
 // Remove a fully cancelled saved booking so it cannot appear in Recents or booking lookup.
 export async function removeBooking(user, bookingId) {
   const bookings = readBookings(user)
-  localStorage.setItem(storageKey(user), JSON.stringify(bookings.filter((booking) => booking.id !== bookingId)))
+  bookingsByUser.set(userKey(user), bookings.filter((booking) => booking.id !== bookingId))
 }

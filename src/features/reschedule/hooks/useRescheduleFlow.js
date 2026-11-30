@@ -4,7 +4,7 @@ import { confirmReschedule, getFlightOptions, getReissueQuote, getRescheduleOffe
 // Everything the Reschedule page needs, in one place.
 //   step 1 = Select Flight   2 = Airline Verification (chat)   3 = Confirmation
 // The 3 steps are NOT 3 URLs: the page just swaps what is shown under the step bar.
-export function useRescheduleFlow(bookingId) {
+export function useRescheduleFlow(bookingId, user) {
   const [step, setStep] = useState(1)
   const [offer, setOffer] = useState(null)     // step 1: itinerary + dates (null = loading)
   const [dateId, setDateId] = useState(null)   // step 1: the chosen date tile
@@ -58,7 +58,7 @@ export function useRescheduleFlow(bookingId) {
   })
 
   // -> true when it worked (the page then leaves)
-  const confirm = async () => Boolean(await run(() => confirmReschedule({ bookingId, sessionId: session.id })))
+  const confirm = async () => Boolean(await run(() => confirmReschedule({ user, bookingId, sessionId: session.id, flight: session.selectedFlight, date: session.selectedDate })))
 
   // the step bar: only earlier steps can be opened again
   const goBackTo = (n) => { if (n < step) setStep(n) }

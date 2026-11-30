@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import CheckOption from './CheckOption'
+import { CheckOption } from './FilterControls'
 
 const VISIBLE_AT_FIRST = 5
 
@@ -10,11 +10,11 @@ export default function AirlineFilter({ airlines, selected, onToggle }) {
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
 
-  const matches = airlines.filter((a) => a.name.toLowerCase().includes(query.trim().toLowerCase()))
-  const searching = query.trim() !== ''
+  const term = query.trim().toLowerCase()
+  const matches = airlines.filter(({ name }) => name.toLowerCase().includes(term))
 
   // Short list at first; a ticked airline always stays visible
-  const shown = searching || showAll
+  const shown = term || showAll
     ? matches
     : matches.filter((a, i) => i < VISIBLE_AT_FIRST || selected.includes(a.name))
 
@@ -39,7 +39,7 @@ export default function AirlineFilter({ airlines, selected, onToggle }) {
         {matches.length === 0 && <p className="py-2 text-[11px] text-slate-400">No airline found</p>}
       </div>
 
-      {!searching && matches.length > VISIBLE_AT_FIRST && (
+      {!term && matches.length > VISIBLE_AT_FIRST && (
         <button type="button" onClick={() => setShowAll(!showAll)} className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-brand">
           {showAll ? 'Show less' : 'Show more'} <ChevronDown size={10} className={showAll ? 'rotate-180' : ''} />
         </button>

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, Clock, Hourglass, IndianRupee, Plane, ShieldCheck } from 'lucide-react'
 import { ARRIVAL_SLOTS, DEPARTURE_SLOTS, DURATION_OPTIONS, REFUND_OPTIONS, countFlights, getAirlines } from '../utils/filterRules'
-import FilterSection from './FilterSection'
-import CheckOption from './CheckOption'
+import { CheckOption, FilterSection } from './FilterControls'
 import AirlineFilter from './AirlineFilter'
 
 const rupees = (amount) => `₹${amount.toLocaleString('en-IN')}`

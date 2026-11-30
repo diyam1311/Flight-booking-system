@@ -28,6 +28,7 @@ function normalizeFlight(flight, search, index) {
 
   return {
     id: flight.offerId || flight.id || flight.flightNumber || index,
+    offerId: flight.offerId || flight.id || null,
     airline,
     code: flight.flightNumber || flight.code || '',
     tag: flight.tag || '',

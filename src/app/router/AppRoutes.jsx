@@ -1,10 +1,11 @@
 import { lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import HomePage from '@/features/home/pages/HomePage'
 import MainLayout from '@/layouts/MainLayout'
 import BookingLayout from '@/layouts/BookingLayout'
 import PaymentLayout from '@/layouts/PaymentLayout'
 import TicketLayout from '@/layouts/TicketLayout'
+import SettingsLayout from '@/layouts/SettingsLayout'
 import { PATHS } from '@/config/paths'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
@@ -23,9 +24,13 @@ const BookingDetailsPage = lazy(() => import('@/features/manageBooking/pages/Boo
 const CancelBookingPage = lazy(() => import('@/features/cancellation/pages/CancelBookingPage'))
 const ReschedulePage = lazy(() => import('@/features/reschedule/pages/ReschedulePage'))
 const HelpSupportPage = lazy(() => import('@/features/help/pages/HelpSupportPage'))
+const ProfilePage = lazy(() => import('@/features/profile/pages/ProfilePage'))
+const TravellersPage = lazy(() => import('@/features/profile/pages/TravellersPage'))
+const BookingsPage = lazy(() => import('@/features/profile/pages/BookingsPage'))
+const PreferencesPage = lazy(() => import('@/features/profile/pages/PreferencesPage'))
+const FlightStatusPage = lazy(() => import('@/features/flightStatus/pages/FlightStatusPage'))
+const NotFoundPage = lazy(() => import('@/features/errors/pages/NotFoundPage'))
 
-// Every page URL of the app.
-// To add a page: create it in a feature's pages/ folder, add a path in config/paths.js, add one <Route> below.
 export default function AppRoutes() {
   return (
     <Routes>
@@ -55,6 +60,14 @@ export default function AppRoutes() {
           <Route path={PATHS.bookingDetails} element={<BookingDetailsPage />} />
           <Route path={PATHS.reschedule} element={<ReschedulePage />} />
           <Route path={PATHS.cancelBooking} element={<CancelBookingPage />} />
+          <Route path={PATHS.flightStatus} element={<FlightStatusPage />} />
+          {/* Settings pages share the sidebar. Add the next Settings page here. */}
+          <Route element={<SettingsLayout />}>
+            <Route path={PATHS.profile} element={<ProfilePage />} />
+            <Route path={PATHS.profileTravellers} element={<TravellersPage />} />
+            <Route path={PATHS.profileBookings} element={<BookingsPage />} />
+            <Route path={PATHS.profilePreferences} element={<PreferencesPage />} />
+          </Route>
         </Route>
         {/* Booking steps have their own header with the step bar */}
         <Route element={<BookingLayout />}>
@@ -70,8 +83,8 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Unknown URL -> home */}
-      <Route path="*" element={<Navigate to={PATHS.home} replace />} />
+      {/* Unknown URL -> the "Page not found" page */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

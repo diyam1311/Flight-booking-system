@@ -35,29 +35,27 @@ function startingForm(search) {
 export default function useSearchForm(initialSearch) {
   const [form, setForm] = useState(() => startingForm(initialSearch))
   const update = (changes) => setForm((current) => ({ ...current, ...changes }))
+  const oneWay = form.trip === 'One Way'
 
   // Picking the same city on both sides swaps them instead (so From and To are never equal)
-  const setFrom = (code) => update(code === form.to ? { from: code, to: form.from } : { from: code })
-  const setTo = (code) => update(code === form.from ? { to: code, from: form.to } : { to: code })
-  const swap = () => update({ from: form.to, to: form.from })
+  const swap = () => setForm((current) => ({ ...current, from: current.to, to: current.from }))
+  const setFrom = (from) => from === form.to ? swap() : update({ from })
+  const setTo = (to) => to === form.from ? swap() : update({ to })
 
   // Return date can never be before the departure date
   const setDepart = (date) => update({ depart: date, ret: form.ret < date ? date : form.ret })
 
   // What the next pages (loading + results) receive
   const getSearch = () => ({
-    trip: form.trip,
+    ...form,
     from: findCity(form.from),
     to: findCity(form.to),
-    depart: form.depart,
-    ret: form.trip === 'One Way' ? null : form.ret,
-    cabin: form.cabin,
-    pax: form.pax,
+    ret: oneWay ? null : form.ret,
   })
 
   return {
     form,
-    oneWay: form.trip === 'One Way',
+    oneWay,
     setTrip: (trip) => update({ trip }),
     setFrom,
     setTo,

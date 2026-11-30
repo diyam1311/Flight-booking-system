@@ -23,5 +23,3 @@ export const deals = [
   { airline: 'Air India', plane: 'Boeing 787-9 Dreamliner', seats: '5 Seats Left', from: 'DEL', fromCity: 'DELHI', dep: '08:30AM', depDate: '13 July, 2024', to: 'BOM', toCity: 'MUMBAI', arr: '12:40PM', arrDate: '13 July, 2024', duration: '4h 10m', cabin: 'Business Class', price: '₹2,520' },
   { airline: 'Air India', plane: 'Airbus A350-900', seats: '3 Seats Left', from: 'BOM', fromCity: 'MUMBAI', dep: '08:30AM', depDate: '13 July, 2024', to: 'DEL', toCity: 'DELHI', arr: '12:40PM', arrDate: '13 July, 2024', duration: '4h 10m', cabin: 'Business Class', price: '₹2,850' },
 ]
-
-export const trust = ['Instant E-Ticket Confirmation', '24/7 Priority Concierge Assistance', 'Zero Hidden Markup Guarantee']

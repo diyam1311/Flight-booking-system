@@ -45,7 +45,7 @@ export default function Navbar({ user, onLogout }) {
           {navLinks.map((l) => <Link key={l} to={navLinkPaths[l] ?? '#'} onClick={() => setOpen(false)}>{l}</Link>)}
           {user ? (
             <>
-              <span className="flex items-center gap-2"><Avatar user={user} /> {getFirstName(user)}</span>
+              <Link to={PATHS.profile} onClick={() => setOpen(false)} className="flex items-center gap-2"><Avatar user={user} /> {getFirstName(user)}</Link>
               <button type="button" onClick={onLogout} className="flex items-center gap-2 text-left"><LogOut size={16} /> Logout</button>
             </>
           ) : (

@@ -39,7 +39,6 @@ const sameTraveller = (a, b) =>
   a.dob === b.dob
 
 export async function getSavedTravellers(user) {
-  await wait()
   localStorage.removeItem(OLD_KEY_PREFIX + (user.id ?? user.email)) // delete the old saved list
   return readList(user)
 }
@@ -59,6 +58,28 @@ export async function saveTravellers(user, passengers, contact) {
       email: contact.email.trim(), mobile: contact.mobile.trim(),
     })
   })
+  localStorage.setItem(storageKey(user), JSON.stringify(list))
+  return list
+}
+
+// ---- used by the Profile > Add Travellers page (it shows and edits the SAME saved list) ----
+
+// Adds ONE traveller. Throws Error('duplicate') when the same person (name + date of birth) is already saved.
+// BACKEND: POST /v1/users/me/travellers  (answer 409 for a duplicate)
+export async function addSavedTraveller(user, traveller) {
+  await wait()
+  const list = readList(user)
+  if (list.some((saved) => sameTraveller(saved, traveller))) throw new Error('duplicate')
+  list.push({ ...traveller, id: `s${Date.now()}${list.length}` })
+  localStorage.setItem(storageKey(user), JSON.stringify(list))
+  return list
+}
+
+// Removes one saved traveller. Returns the updated list.
+// BACKEND: DELETE /v1/users/me/travellers/:id
+export async function deleteSavedTraveller(user, id) {
+  await wait()
+  const list = readList(user).filter((saved) => saved.id !== id)
   localStorage.setItem(storageKey(user), JSON.stringify(list))
   return list
 }

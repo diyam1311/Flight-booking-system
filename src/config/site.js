@@ -5,7 +5,7 @@ import { PATHS } from '@/config/paths'
 export const navLinks = ['Home', 'Flights', 'Support', 'Contact Us']
 
 // Navbar labels that open a page. Labels not listed here are not linked yet.
-export const navLinkPaths = { Home: PATHS.home, Support: PATHS.help }
+export const navLinkPaths = { Home: PATHS.home, Flights: PATHS.flightStatus, Support: PATHS.help }
 
 // Footer columns
 export const footerColumns = [

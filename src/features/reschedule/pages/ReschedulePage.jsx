@@ -29,7 +29,7 @@ export default function ReschedulePage() {
     if (!flight || !flow.quote) return
     navigate(PATHS.payment, {
       state: {
-        reschedulePayment: { bookingId, sessionId: flow.session.id, quote: flow.quote },
+        reschedulePayment: { bookingId, sessionId: flow.session.id, quote: flow.quote, flight, date }, // flight + date = the new flight, saved when the payment is received
         flight: {
           code: flight.flightNo,
           fromCode: flight.from.code,

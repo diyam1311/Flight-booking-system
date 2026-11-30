@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PATHS, eTicketPath } from '@/config/paths'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -8,19 +8,18 @@ import ScanToPayCard from '../components/ScanToPayCard'
 import SuggestedUpi from '../components/SuggestedUpi'
 import PaymentMethods from '../components/PaymentMethods'
 import ProcessingModal from '../components/ProcessingModal'
+import PaymentFailedModal from '../components/PaymentFailedModal'
+import { processPayment } from '../services/paymentService'
 import BookingConfirmedModal from '@/features/ticket/components/BookingConfirmedModal'
 import { createBooking } from '@/features/ticket/services/ticketService'
 import { confirmReschedule } from '@/features/reschedule/services/rescheduleService'
 import usePaymentForm from '../hooks/usePaymentForm'
 import { getPriceBreakdown } from '../utils/pricing'
 
-// How long the "Processing your payment..." popup stays (demo: there is no real payment yet)
-const PROCESSING_MS = 3500
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
 // "Payment" page (Figma frame 1441 wide). Header + Footer come from PaymentLayout.
 // It opens after "Proceed to Payment" in the booking popup, which sends { search, flight, passengers, contact }.
-// When the payment is done the booking is saved (new random booking ID) and the "Booking Confirmed" popup opens.
+// When the payment is received the booking is saved (new random booking ID) and the "Booking Confirmed" popup opens.
+// When it is NOT received, only then the "Payment failed" popup opens (see services/paymentService.js).
 export default function PaymentPage() {
   const { state } = useLocation()
 
@@ -42,20 +41,35 @@ function PaymentContent({ search, flight, passengers, contact, reschedulePayment
   const [processing, setProcessing] = useState(false)
   const [booking, setBooking] = useState(null) // set when the payment is done
   const [rescheduleConfirmation, setRescheduleConfirmation] = useState(null)
+  const [failure, setFailure] = useState(null) // set ONLY when the payment was not received: { message }
+  const lastPayment = useRef(null) // what was paid with last time, so "Try Again" can repeat it
 
-  // Shows the processing popup, then saves the booking (every passenger gets own ticket) and opens the confirmed popup
-  const startPayment = async () => {
+  // One payment attempt. payment = { method: 'card' | 'emi' | 'netbanking' | 'upi', card? }
+  // Shows the processing popup and asks the backend. Only when the money was received ('paid') the booking is saved
+  // (every passenger gets own ticket) and the confirmed popup opens. Otherwise the "Payment failed" popup opens
+  // and nothing is booked. A failed request (no answer) counts as "not received".
+  const startPayment = async (payment) => {
     if (processing) return
+    lastPayment.current = payment
+    setFailure(null)
     setProcessing(true)
     try {
-      await wait(PROCESSING_MS)
+      const result = await processPayment({ amount: breakdown.total, ...payment }).catch(() => ({ status: 'failed' }))
+      if (result.status !== 'paid') {
+        setFailure({ message: result.message })
+        return
+      }
+      // BACKEND: the code below only runs once the payment is received. A booking error from here on is NOT a
+      // "payment failed" (the money is taken): handle it as its own error, never with the failed popup.
       if (reschedulePayment) {
-        const result = await confirmReschedule({
+        const confirmation = await confirmReschedule({
           bookingId: reschedulePayment.bookingId,
           sessionId: reschedulePayment.sessionId,
           paymentAmount: breakdown.total,
+          flight: reschedulePayment.flight, // the new flight, so the Flight Status page shows it
+          date: reschedulePayment.date,
         })
-        setRescheduleConfirmation(result)
+        setRescheduleConfirmation(confirmation)
       } else {
         setBooking(await createBooking(user, { search, flight, passengers, contact, breakdown }))
       }
@@ -65,9 +79,16 @@ function PaymentContent({ search, flight, passengers, contact, reschedulePayment
   }
 
   // "Proceed to Pay" and the other pay buttons. The card / bank details are checked first.
-  const payWithForm = () => form.validate() && startPayment()
+  const payWithForm = () => form.validate() && startPayment({ method: form.method, card: form.card })
   // Instant UPI needs no details
-  const payWithUpi = () => startPayment()
+  const payWithUpi = () => startPayment({ method: 'upi' })
+
+  // "Payment failed" popup buttons
+  const retryPayment = () => startPayment(lastPayment.current)
+  const chooseAnotherMethod = () => {
+    setFailure(null)
+    document.getElementById('payment-methods')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   // "replace": the back button must not lead to the payment page again (it could be paid twice)
   const goHome = () => navigate(PATHS.home, { replace: true })
@@ -84,11 +105,12 @@ function PaymentContent({ search, flight, passengers, contact, reschedulePayment
 
         <div className="flex min-w-0 flex-1 flex-col gap-10 xl:w-[788.53px] xl:flex-none xl:pt-[2px]">
           <SuggestedUpi total={breakdown.total} onPay={payWithUpi} />
-          <PaymentMethods form={form} total={breakdown.total} />
+          <div id="payment-methods"><PaymentMethods form={form} total={breakdown.total} /></div>
         </div>
       </div>
 
       {processing && <ProcessingModal />}
+      {failure && <PaymentFailedModal message={failure.message} onRetry={retryPayment} onChooseAnother={chooseAnotherMethod} onClose={() => setFailure(null)} />}
       {booking && <BookingConfirmedModal booking={booking} onGoHome={goHome} onDownload={openETicket} />}
       {rescheduleConfirmation && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">

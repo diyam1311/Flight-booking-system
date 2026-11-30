@@ -3,7 +3,7 @@ import { removeBooking } from '@/features/ticket/services/ticketService'
 
 /**
  * MOCK BACKEND – DEMO ONLY.
- * Cancellations are kept in the browser (localStorage), one list per logged-in user.
+ * Demo cancellations live in memory for the current app session until a cancellation API is available.
  * When your real API is ready, replace the bodies of the 2 functions below with fetch()/axios calls
  * (suggested: GET /v1/bookings/:bookingId/cancellation and POST /v1/bookings/:bookingId/cancel).
  * Keep the same return shape and nothing else needs to change.
@@ -14,16 +14,12 @@ import { removeBooking } from '@/features/ticket/services/ticketService'
  * `passengerKeys` = the ticket numbers of the cancelled passengers (all of them when mode is 'full').
  */
 const KEY_PREFIX = 'mobiyantra_cancellations_v1_'
+const cancellationsByUser = new Map()
 
 const storageKey = (user) => KEY_PREFIX + (user.id ?? user.email)
 
 function readAll(user) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(user)))
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
+  return [...(cancellationsByUser.get(storageKey(user)) ?? [])]
 }
 
 // How much comes back (DEMO RULE): the share of the total that belongs to the cancelled passengers,
@@ -51,7 +47,7 @@ export async function cancelBooking(user, booking, { mode, passengerKeys, reason
     refundAmount: estimateRefund(booking, keys.length),
     cancelledAt: new Date().toISOString(),
   }
-  localStorage.setItem(storageKey(user), JSON.stringify([...readAll(user).filter((c) => c.bookingId !== booking.id), cancellation]))
+  cancellationsByUser.set(storageKey(user), [...readAll(user).filter((c) => c.bookingId !== booking.id), cancellation])
   if (mode === 'full') await removeBooking(user, booking.id)
   return cancellation
 }

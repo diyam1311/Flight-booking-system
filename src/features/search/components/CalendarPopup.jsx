@@ -49,8 +49,11 @@ function MonthGrid({ monthStart, depart, ret, showRange, minDate, onPick }) {
 //  minDate:   days before this one are greyed out
 //  onPick:    runs with the clicked date, e.g. "2026-07-03"
 export default function CalendarPopup({ selecting, depart, ret, oneWay, minDate, onPick }) {
-  const focus = parseISO(selecting === 'return' ? ret : depart)
-  const [monthStart, setMonthStart] = useState(new Date(focus.getFullYear(), focus.getMonth(), 1))
+  const selectedDate = selecting === 'return' ? ret : depart
+  const [monthStart, setMonthStart] = useState(() => {
+    const focus = parseISO(selectedDate)
+    return new Date(focus.getFullYear(), focus.getMonth(), 1)
+  })
 
   const now = new Date()
   const canGoBack = monthStart > new Date(now.getFullYear(), now.getMonth(), 1)
@@ -68,7 +71,7 @@ export default function CalendarPopup({ selecting, depart, ret, oneWay, minDate,
     <div className="absolute inset-x-0 top-full z-30 mt-2 rounded-xl bg-white shadow-[0_12px_40px_rgba(0,0,0,0.15)] ring-1 ring-black/5 lg:left-auto lg:w-[731px]">
       <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-[11px] text-slate-500">
         <Calendar size={12} />
-        <b className="text-slate-800">{formatShort(selecting === 'return' ? ret : depart)}</b>
+        <b className="text-slate-800">{formatShort(selectedDate)}</b>
         <span>-</span>
         <span>{hint}</span>
       </div>

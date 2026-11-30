@@ -1,5 +1,6 @@
 import { MOCK_FLIGHTS, MOCK_OFFER, buildMockQuote, buildMockSession, mockAgentReply } from '../data/rescheduleMock'
 import { nowTime } from '../utils/format'
+import { buildReschedule, saveReschedule } from './rescheduleStore'
 
 /**
  * MOCK BACKEND - DEMO ONLY.
@@ -53,10 +54,13 @@ export async function getReissueQuote(sessionId, session) {
   return { ...quote, expiresAt: Date.now() + lockSeconds * 1000 }
 }
 
-// Step 3 - "Confirm Reschedule & Pay".
+// Step 3 - "Confirm Reschedule & Pay".  flight + date = the new flight the user chose (session.selectedFlight / selectedDate).
 // REAL API: POST /v1/reschedule-requests/:sessionId/confirm
 // -> { bookingId }   (if a payment is needed the backend can also send a payment link to open instead)
-export async function confirmReschedule({ bookingId, sessionId, paymentAmount }) {
+// BACKEND: when it confirms, it must change the booking itself (new flight + date). The saveReschedule() line below only
+// remembers the change in the browser so the Flight Status page can show it now - delete it (and rescheduleStore.js) then.
+export async function confirmReschedule({ user, bookingId, sessionId, paymentAmount, flight, date }) {
   await wait(800)
+  if (flight && date) saveReschedule(user, bookingId, buildReschedule(flight, date))
   return { bookingId, sessionId, paymentAmount, status: 'confirmed' }
 }

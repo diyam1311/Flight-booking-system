@@ -2,7 +2,18 @@ import { Plane, Clock3, ChevronDown, Armchair } from 'lucide-react'
 import { deals } from '../data/homeData'
 import doodleS from '../assets/doodle-s.png'
 
-function DealCard({ d }) {
+function AirportTime({ code, city, time, date, className }) {
+  return (
+    <div className={className}>
+      <p className="text-[26px] font-bold leading-8 text-brand">{code}</p>
+      <p className="text-[10px] font-bold">{city}</p>
+      <p className="mt-1 text-[11px] font-bold">{time}</p>
+      <p className="text-[9px] text-slate-400">{date}</p>
+    </div>
+  )
+}
+
+function DealCard({ deal }) {
   // Figma card: 604 x ~360, radius 20, border #E2E8F0, shadow 0 20 40 5%
   return (
     <article className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_20px_40px_rgba(15,23,42,0.05)] md:p-7">
@@ -10,23 +21,18 @@ function DealCard({ d }) {
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-xl border border-orange-100 bg-orange-50 text-brand"><Plane size={16} /></span>
           <div>
-            <p className="text-[13px] font-bold leading-4 text-brand">{d.airline}</p>
-            <p className="text-[10px] text-slate-400">{d.plane}</p>
+            <p className="text-[13px] font-bold leading-4 text-brand">{deal.airline}</p>
+            <p className="text-[10px] text-slate-400">{deal.plane}</p>
           </div>
         </div>
-        <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">{d.seats}</span>
+        <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">{deal.seats}</span>
       </header>
 
       <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 px-5 py-5 md:mt-[34px] md:h-[124px] md:px-6">
-        <div>
-          <p className="text-[26px] font-bold leading-8 text-brand">{d.from}</p>
-          <p className="text-[10px] font-bold">{d.fromCity}</p>
-          <p className="mt-1 text-[11px] font-bold">{d.dep}</p>
-          <p className="text-[9px] text-slate-400">{d.depDate}</p>
-        </div>
+        <AirportTime code={deal.from} city={deal.fromCity} time={deal.dep} date={deal.depDate} />
         <div className="flex flex-1 flex-col items-center gap-2">
           <span className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600">
-            <Clock3 size={10} className="text-brand" /> {d.duration}
+            <Clock3 size={10} className="text-brand" /> {deal.duration}
           </span>
           <div className="flex w-full items-center">
             <span className="h-1.5 w-1.5 rounded-full bg-navy" />
@@ -37,19 +43,14 @@ function DealCard({ d }) {
           </div>
           <span className="text-[9px] font-bold text-brand">NON-STOP DIRECT</span>
         </div>
-        <div className="text-right">
-          <p className="text-[26px] font-bold leading-8 text-brand">{d.to}</p>
-          <p className="text-[10px] font-bold">{d.toCity}</p>
-          <p className="mt-1 text-[11px] font-bold">{d.arr}</p>
-          <p className="text-[9px] text-slate-400">{d.arrDate}</p>
-        </div>
+        <AirportTime className="text-right" code={deal.to} city={deal.toCity} time={deal.arr} date={deal.arrDate} />
       </div>
 
       <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-6 md:mt-[37px] md:pt-7">
         <span className="flex items-center gap-2 text-[10px] font-bold">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100"><Armchair size={13} /></span> {d.cabin}
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100"><Armchair size={13} /></span> {deal.cabin}
         </span>
-        <span className="text-[9px] text-slate-400">from <b className="ml-1 text-[22px] text-brand">{d.price}</b></span>
+        <span className="text-[9px] text-slate-400">from <b className="ml-1 text-[22px] text-brand">{deal.price}</b></span>
         <button className="flex items-center gap-1 text-[10px] font-bold">Flight Details <ChevronDown size={12} /></button>
       </div>
     </article>
@@ -82,7 +83,7 @@ export default function LastMinuteDeals() {
       </div>
 
       <div className="grid gap-8 md:grid-cols-2">
-        {deals.map((d, i) => <DealCard key={i} d={d} />)}
+        {deals.map((deal) => <DealCard key={deal.from + deal.to + deal.depDate + deal.dep} deal={deal} />)}
       </div>
     </section>
   )

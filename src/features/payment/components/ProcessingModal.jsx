@@ -3,7 +3,7 @@ import flyingPlane from '../assests/processing-animation.mp4'
 
 // "Processing your payment..." popup (Figma: 460 x 413, radius 16, padding 24 top and bottom). The user cannot close it.
 // The animation (plane + four jumping dots) is a short looping video: assets/processing-animation.mp4.
-// When the payment finishes, PaymentPage closes it and opens the "Booking Confirmed" popup. TODO: "Payment Failed".
+// When the payment finishes, PaymentPage closes it and opens "Booking Confirmed" (money received) or "Payment failed" (not received).
 export default function ProcessingModal() {
   // the page behind the popup does not scroll
   useEffect(() => {

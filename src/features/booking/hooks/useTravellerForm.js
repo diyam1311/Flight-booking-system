@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { MAX_PASSENGERS } from '@/features/search/data/searchOptions'
 import { TITLE_GENDER } from '../data/bookingOptions'
 import { hasErrors, validateTravellers } from '../utils/travellerRules'
@@ -40,9 +40,24 @@ export default function useTravellerForm({ search, passengers: savedPassengers, 
   )
   const [contact, setContact] = useState(savedContact ?? { email: '', mobile: '' })
   const [errors, setErrors] = useState({ passengers: {}, contact: {} })
+  const edited = useRef(false)
+  const restoreDetails = useCallback((details) => {
+    if (!details || edited.current) return
+    setPassengers((rows) => {
+      const next = [...rows]
+      details.passengers.forEach((p, i) => {
+        const row = rows[i] ?? newPassenger(`restored-${i}`, 'adult', true)
+        next[i] = { ...row, ...p }
+      })
+      return next
+    })
+    setContact(details.contact)
+  }, [])
 
-  const patch = (key, changes) =>
+  const patch = (key, changes) => {
+    edited.current = true
     setPassengers((current) => current.map((p) => (p.key === key ? { ...p, ...changes } : p)))
+  }
 
   // Typing / choosing something in a passenger form:  editPassenger('passenger-0', { last: 'Sharma' })
   const editPassenger = (key, changes) => {
@@ -70,11 +85,16 @@ export default function useTravellerForm({ search, passengers: savedPassengers, 
 
   const canAddPassenger = passengers.length < MAX_PASSENGERS
   const addPassenger = () => {
+    edited.current = true
     if (canAddPassenger) setPassengers((current) => [...current, newPassenger(makeKey(), 'adult', true)])
   }
-  const removePassenger = (key) => setPassengers((current) => current.filter((p) => p.key !== key))
+  const removePassenger = (key) => {
+    edited.current = true
+    setPassengers((current) => current.filter((p) => p.key !== key))
+  }
 
   const editContact = (field, value) => {
+    edited.current = true
     setContact((current) => ({ ...current, [field]: value }))
     setErrors((current) => {
       const { [field]: removed, ...rest } = current.contact // eslint-disable-line no-unused-vars
@@ -90,7 +110,7 @@ export default function useTravellerForm({ search, passengers: savedPassengers, 
   }
 
   return {
-    passengers, contact, errors, canAddPassenger,
+    passengers, contact, errors, canAddPassenger, restoreDetails,
     editPassenger, setTitle, pickSavedTraveller, clearPassenger,
     addPassenger, removePassenger, editContact, validate,
   }

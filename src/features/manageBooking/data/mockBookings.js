@@ -23,8 +23,7 @@ const bangaloreToHyderabad = (id, last, ticketNumber, seat) => ({
 })
 
 export const MOCK_BOOKINGS = [
-  {
-    id: '6E4FZB', bookedAt: '2024-02-12T10:24:00.000Z', gate: 2, status: 'Confirmed', paymentMethod: 'UPI',
+  {    id: '6E4FZB', bookedAt: '2024-02-12T10:24:00.000Z', gate: 2, status: 'Confirmed', paymentMethod: 'UPI',
     search: { from: DELHI, to: MUMBAI, depart: '2024-02-12', cabin: 'Economy' },
     flight: { airline: 'IndiGo', code: '6E 572', aircraft: 'Airbus A320', depTime: '10:20', arrTime: '12:45', duration: '2h 25m', stops: 'Non Stop', fromCode: 'DEL', toCode: 'BOM', price: 3149 },
     contact: { email: 'kritika@example.com', mobile: '+91 9876543210' },

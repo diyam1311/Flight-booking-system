@@ -24,7 +24,7 @@ export default function SearchCard() {
       <div className="flex min-h-[45px] items-stretch gap-1 px-1 sm:px-3 text-xs font-medium text-white/80">
         <button className="flex flex-1 sm:min-w-[135px] sm:flex-none items-center justify-center gap-2 rounded-t-xl bg-brand px-1 sm:px-[22px] text-white"><Plane size={14} /> Flights</button>
         <button type="button" onClick={() => navigate(PATHS.manageBooking)} className="flex flex-1 items-center justify-center sm:flex-none gap-2 px-1 sm:px-[22px] hover:text-white"><CalendarCheck size={14} /> Manage Booking</button>
-        <button className="flex flex-1 items-center justify-center sm:flex-none gap-2 px-1 sm:px-[22px]"><Info size={14} /> Flight Status</button>
+        <button type="button" onClick={() => navigate(PATHS.flightStatus)} className="flex flex-1 items-center justify-center sm:flex-none gap-2 px-1 sm:px-[22px] hover:text-white"><Info size={14} /> Flight Status</button>
       </div>
 
       {/* Card: 1200 x 255, radius 20, shadow 0 8 40 8% */}
