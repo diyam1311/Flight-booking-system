@@ -20,6 +20,8 @@ export default function SearchLoadingPage() {
   // 1) Ask the service for flights, then show the results page
   useEffect(() => {
     if (!search) return
+    // Download the results UI while the backend looks up fares.
+    void import('./SearchResultsPage').catch(() => {})
     let stopped = false // so we do nothing if the user already left this page
     searchFlights(search)
       .then((result) => {

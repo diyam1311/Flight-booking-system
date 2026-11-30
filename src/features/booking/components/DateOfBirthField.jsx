@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { toISO } from '@/utils/dates'
-import { BOX_CLASS, ERROR_CLASS, LABEL_CLASS, borderClass } from './TextField'
+import { BOX_CLASS, ERROR_CLASS, LABEL_CLASS, borderClass } from './PassengerFields'
 import { formatDob } from '../utils/format'
 import DobCalendar from './DobCalendar'
 

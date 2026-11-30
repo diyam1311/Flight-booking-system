@@ -1,8 +1,6 @@
 import { Trash2 } from 'lucide-react'
-import TextField from './TextField'
-import SelectField from './SelectField'
+import { GenderField, SelectField, TextField } from './PassengerFields'
 import DateOfBirthField from './DateOfBirthField'
-import GenderField from './GenderField'
 import FirstNameField from './FirstNameField'
 import { NATIONALITIES, PASSENGER_TYPES } from '../data/bookingOptions'
 

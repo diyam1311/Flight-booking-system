@@ -10,11 +10,11 @@ import { PATHS } from '@/config/paths'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
 
-const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
+import LoginPage from '@/features/auth/pages/LoginPage'
 const SignupPage = lazy(() => import('@/features/auth/pages/SignupPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'))
-const SearchLoadingPage = lazy(() => import('@/features/flights/pages/SearchLoadingPage'))
+import SearchLoadingPage from '@/features/flights/pages/SearchLoadingPage'
 const SearchResultsPage = lazy(() => import('@/features/flights/pages/SearchResultsPage'))
 const TravellerDetailsPage = lazy(() => import('@/features/booking/pages/TravellerDetailsPage'))
 const PaymentPage = lazy(() => import('@/features/payment/pages/PaymentPage'))

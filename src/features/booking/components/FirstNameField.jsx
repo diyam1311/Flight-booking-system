@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import TextField from './TextField'
+import { TextField } from './PassengerFields'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { formatDob, fullName, getInitials } from '../utils/format'
 

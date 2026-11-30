@@ -1,4 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { rememberedIdentifier, rememberSuccessfulLogin } from '../services/rememberLogin'
 import AuthCard from '../components/AuthCard'
 import FormField from '../components/FormField'
 import PasswordField from '../components/PasswordField'
@@ -23,11 +25,34 @@ function validate(form) {
 export default function LoginPage() {
   const { login } = useAuth()
   const { state } = useLocation() // keeps "the page the user wanted" (set by ProtectedRoute)
+  const [hint] = useState(rememberedIdentifier)
+  const formRef = useRef(null)
+  const edited = useRef(false)
+  useEffect(() => {
+    if (!hint || !window.PasswordCredential || !navigator.credentials) return
+    let active = true
+    navigator.credentials.get({ password: true, mediation: 'silent' }).then((credential) => {
+      const fields = formRef.current?.elements
+      if (active && fields && !edited.current && credential?.id === hint &&
+          fields.identifier.value === hint && !fields.password.value) {
+        fields.password.value = credential.password
+      }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [hint])
 
   const { form, errors, serverError, loading, handleChange, handleSubmit } = useAuthForm({
-    initialValues: { identifier: '', password: '', remember: false },
+    initialValues: { remember: Boolean(hint) },
+    readValues: (element) => ({
+      identifier: element.elements.identifier.value,
+      password: element.elements.password.value,
+      remember: element.elements.remember.checked,
+    }),
     validate,
-    onSubmit: (values) => login(values, values.remember),
+    onSubmit: async (values) => {
+      await login(values, values.remember)
+      rememberSuccessfulLogin(values)
+    },
   })
 
   return (
@@ -41,15 +66,14 @@ export default function LoginPage() {
           <p className="mt-[3px] text-[11px] leading-[13px] text-slate-400">Enter your details to login to your account</p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[12.44px] pt-1.5">
+        <form ref={formRef} onInput={() => { edited.current = true }} onSubmit={handleSubmit} noValidate className="flex flex-col gap-[12.44px] pt-1.5">
           <FormField
             id="identifier"
             name="identifier"
             label="Email/Mobile No."
             placeholder="Enter your email/Mobile No."
             autoComplete="username"
-            value={form.identifier}
-            onChange={handleChange}
+            defaultValue={hint}
             error={errors.identifier}
           />
           <PasswordField
@@ -58,8 +82,6 @@ export default function LoginPage() {
             label="Password"
             placeholder="Enter your Password"
             autoComplete="current-password"
-            value={form.password}
-            onChange={handleChange}
             error={errors.password}
           />
 

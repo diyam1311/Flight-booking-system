@@ -46,13 +46,7 @@ function normalizeFlight(flight, search, index) {
   }
 }
 
-export async function searchFlights(search) {
-  const query = new URLSearchParams({
-    origin: search.from.code,
-    destination: search.to.code,
-    departureDate: search.depart,
-  })
-
+async function fetchOffers(query) {
   let response
   try {
     response = await fetch(`${API_BASE_URL}/v1/flights/search?${query}`, {
@@ -68,6 +62,22 @@ export async function searchFlights(search) {
     throw new Error(payload?.error?.message || payload?.message || 'Could not load flights. Please try again.')
   }
 
+  return payload
+}
+
+// Concurrent renders of the same search share the request. Completed fares are fetched afresh.
+const pendingSearches = new Map()
+
+export async function searchFlights(search) {
+  const key = new URLSearchParams({
+    origin: search.from.code,
+    destination: search.to.code,
+    departureDate: search.depart,
+  }).toString()
+  if (!pendingSearches.has(key)) {
+    pendingSearches.set(key, fetchOffers(key).finally(() => pendingSearches.delete(key)))
+  }
+  const payload = await pendingSearches.get(key)
   const flightsData = Array.isArray(payload) ? payload : payload?.flights || payload?.data?.flights || []
   const flights = (Array.isArray(flightsData) ? flightsData : []).map((flight, index) => normalizeFlight(flight, search, index))
   return { flights, total: payload?.total ?? payload?.data?.total ?? flights.length }
